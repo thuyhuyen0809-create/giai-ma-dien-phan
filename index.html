@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giải mã từ khóa: MẠ ĐIỆN | Hóa học 12</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --success: #0e9f6e;
+      --danger: #e02424;
+      --warning: #f59e0b;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e0ecff 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 12px 40px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 18px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-item span {
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    /* Keyword tiles */
+    .keyword-box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .keyword-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .tiles {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tile {
+      width: 64px;
+      height: 70px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      user-select: none;
+    }
+    .tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+    .tile .num {
+      font-size: 0.72rem;
+      color: var(--muted);
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      font-weight: 700;
+    }
+    .tile .letter {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .tile.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.2);
+      background: #eff6ff;
+    }
+    .tile.correct {
+      background: var(--success);
+      border-color: #057a55;
+      color: #fff;
+    }
+    .tile.correct .letter, .tile.correct .num { color: #fff; }
+    .tile.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+    }
+    .tile.wrong .letter { color: var(--danger); }
+
+    .guess-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .guess-row input {
+      padding: 9px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 240px;
+      outline: none;
+    }
+    .guess-row input:focus { border-color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: #eff6ff; }
+
+    /* Question card */
+    .question-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      margin-bottom: 18px;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .q-tag {
+      background: #dbeafe;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    .q-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .options { grid-template-columns: 1fr; }
+      .tile { width: 52px; height: 60px; }
+    }
+    .option-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .option-btn:disabled { cursor: not-allowed; }
+    .option-btn.opt-correct {
+      background: #def7ec;
+      border-color: var(--success);
+      color: #03543f;
+      font-weight: 700;
+    }
+    .option-btn.opt-wrong {
+      background: #fde8e8;
+      border-color: var(--danger);
+      color: #9b1c1c;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #def7ec; color: #03543f; border-left: 4px solid var(--success); }
+    .feedback.err { background: #fde8e8; color: #9b1c1c; border-left: 4px solid var(--danger); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .modal h2 { color: var(--success); margin-bottom: 10px; font-size: 1.5rem; }
+    .modal p { color: var(--text); margin-bottom: 16px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">HÓA HỌC 12 • KẾT NỐI TRI THỨC • BÀI 16</div>
+      <h1>⚡ GIẢI MÃ TỪ KHÓA: ĐIỆN PHÂN</h1>
+      <p>Trả lời đúng 6 câu hỏi để mở khóa 6 chữ cái bí mật. Mỗi ô chữ chỉ được chọn 1 lần!</p>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-item">Điểm số: <span id="score">0</span> / 60</div>
+      <div class="stat-item">Đã mở: <span id="opened">0</span> / 6</div>
+      <div class="stat-item">Thời gian: <span id="timer">00:00</span></div>
+      <button class="btn btn-outline" onclick="resetGame()">↻ Chơi lại</button>
+    </div>
+
+    <div class="keyword-box">
+      <div class="keyword-label">Từ khóa bí mật (6 chữ cái)</div>
+      <div class="tiles" id="tiles"></div>
+      <div class="guess-row">
+        <input type="text" id="guessInput" placeholder="Đoán nhanh từ khóa (VD: ...)" />
+        <button class="btn btn-primary" onclick="checkKeywordGuess()">Giải mã ngay</button>
+      </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="q-header">
+        <span class="q-tag" id="qTag">Chọn 1 ô chữ ở trên để bắt đầu</span>
+      </div>
+      <div class="q-text" id="qText">Nhấp vào một trong 6 ô chữ từ 1 đến 6 để xem câu hỏi tương ứng.</div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modalTitle">🎉 XUẤT SẮC!</h2>
+      <p id="modalBody"></p>
+      <button class="btn btn-success" onclick="closeModal(); resetGame();">Chơi lại từ đầu</button>
+    </div>
+  </div>
+
+  <script>
+    const WORD = ["M", "Ạ", "Đ", "I", "Ệ", "N"];
+
+    const QUESTIONS = [
+      {
+        letter: "M",
+        q: "Trong bình điện phân, quá trình điện phân là quá trình chuyển hóa năng lượng nào?",
+        options: [
+          "A. Hóa năng thành điện năng",
+          "B. Điện năng thành hóa năng",
+          "C. Nhiệt năng thành điện năng",
+          "D. Cơ năng thành hóa năng"
+        ],
+        answer: 1,
+        explain: "Điện phân dùng dòng điện một chiều để ép phản ứng oxi hóa – khử không tự diễn biến xảy ra, nên chuyển **điện năng thành hóa năng**."
+      },
+      {
+        letter: "Ạ",
+        q: "Trong bình điện phân, quy ước nào sau đây là ĐÚNG về dấu điện cực và quá trình xảy ra?",
+        options: [
+          "A. Anode là cực âm (–), xảy ra sự khử",
+          "B. Cathode là cực dương (+), xảy ra sự oxi hóa",
+          "C. Anode là cực dương (+), xảy ra sự oxi hóa",
+          "D. Cathode là cực âm (–), xảy ra sự oxi hóa"
+        ],
+        answer: 2,
+        explain: "Mẹo nhớ: **A**node – **O**xi hóa (nguyên âm) và **C**athode – **K**hử (phụ âm). Trong bình điện phân, anode nối với cực dương (+)."
+      },
+      {
+        letter: "Đ",
+        q: "Khi điện phân dung dịch NaCl bão hòa có màng ngăn xốp (điện cực trơ), sản phẩm thu được ở cathode (–) là:",
+        options: [
+          "A. Kim loại Na",
+          "B. Khí Cl₂",
+          "C. Khí H₂ và dung dịch NaOH",
+          "D. Khí O₂ và HCl"
+        ],
+        answer: 2,
+        explain: "Tại cathode, H₂O bị khử trước Na⁺: 2H₂O + 2e → H₂↑ + 2OH⁻, tạo thành khí H₂ và dung dịch NaOH."
+      },
+      {
+        letter: "I",
+        q: "Điện phân dung dịch CuSO₄ bằng điện cực trơ (graphite). Sau một thời gian, màu xanh và pH của dung dịch thay đổi thế nào?",
+        options: [
+          "A. Màu xanh nhạt dần, pH giảm",
+          "B. Màu xanh đậm dần, pH tăng",
+          "C. Màu xanh không đổi, pH không đổi",
+          "D. Màu xanh nhạt dần, pH tăng"
+        ],
+        answer: 0,
+        explain: "Cu²⁺ bị khử bám lên cathode nên màu xanh nhạt dần. Ở anode, H₂O bị oxi hóa sinh H⁺ (H₂SO₄) làm pH dung dịch giảm."
+      },
+      {
+        letter: "Ệ",
+        q: "Trong công nghiệp, để tinh luyện đồng (Cu) bằng phương pháp điện phân, người ta dùng thanh đồng thô (chứa tạp chất) làm điện cực nào?",
+        options: [
+          "A. Cathode (cực âm)",
+          "B. Anode (cực dương)",
+          "C. Không dùng làm điện cực",
+          "D. Điện cực trơ bằng graphite"
+        ],
+        answer: 1,
+        explain: "Cu thô làm **anode (+)** sẽ bị tan dần (Cu → Cu²⁺ + 2e), còn ion Cu²⁺ di chuyển về cathode (Cu tinh khiết) để kết tủa."
+      },
+      {
+        letter: "N",
+        q: "Khi điện phân nóng chảy NaCl, để thu được 4,6 gam kim loại Na (M = 23) ở cathode thì số mol electron tối thiểu cần dùng là:",
+        options: [
+          "A. 0,1 mol",
+          "B. 0,2 mol",
+          "C. 0,4 mol",
+          "D. 0,5 mol"
+        ],
+        answer: 1,
+        explain: "Ta có n(Na) = 4,6 / 23 = 0,2 mol. Vì Na⁺ + 1e → Na nên n(e) = n(Na) = 0,2 mol."
+      }
+    ];
+
+    let state = QUESTIONS.map(() => "unanswered"); // unanswered | correct | wrong
+    let currentIdx = -1;
+    let score = 0;
+    let seconds = 0;
+    let timerId = null;
+
+    function startTimer() {
+      if (timerId) clearInterval(timerId);
+      seconds = 0;
+      timerId = setInterval(() => {
+        seconds++;
+        const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+        const s = String(seconds % 60).padStart(2, "0");
+        document.getElementById("timer").textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function renderTiles() {
+      const container = document.getElementById("tiles");
+      container.innerHTML = "";
+      WORD.forEach((char, idx) => {
+        const div = document.createElement("div");
+        div.className = "tile";
+        if (idx === currentIdx) div.classList.add("active");
+        if (state[idx] === "correct") div.classList.add("correct");
+        if (state[idx] === "wrong") div.classList.add("wrong");
+
+        const displayChar = state[idx] === "unanswered" ? "?" : (state[idx] === "correct" ? char : "✕");
+        div.innerHTML = `<span class="num">${idx + 1}</span><span class="letter">${displayChar}</span>`;
+        div.onclick = () => selectQuestion(idx);
+        container.appendChild(div);
+      });
+
+      const opened = state.filter(s => s !== "unanswered").length;
+      document.getElementById("opened").textContent = opened;
+      document.getElementById("score").textContent = score;
+    }
+
+    function selectQuestion(idx) {
+      currentIdx = idx;
+      renderTiles();
+      const item = QUESTIONS[idx];
+      document.getElementById("qTag").textContent = `Ô chữ số ${idx + 1}`;
+      document.getElementById("qText").innerHTML = item.q;
+
+      const optWrap = document.getElementById("options");
+      optWrap.innerHTML = "";
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback";
+      fb.innerHTML = "";
+
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        if (state[idx] !== "unanswered") {
+          btn.disabled = true;
+          if (i === item.answer) btn.classList.add("opt-correct");
+        } else {
+          btn.onclick = () => answerQuestion(idx, i);
+        }
+        optWrap.appendChild(btn);
+      });
+
+      if (state[idx] !== "unanswered") {
+        fb.className = "feedback show " + (state[idx] === "correct" ? "ok" : "err");
+        fb.innerHTML = (state[idx] === "correct"
+          ? `✅ <strong>Đã mở chữ cái "${item.letter}".</strong> `
+          : `❌ <strong>Ô này đã trả lời sai.</strong> `) + item.explain;
+      }
+    }
+
+    function answerQuestion(qIdx, chosenIdx) {
+      if (state[qIdx] !== "unanswered") return;
+      const item = QUESTIONS[qIdx];
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(b => (b.disabled = true));
+
+      const fb = document.getElementById("feedback");
+      if (chosenIdx === item.answer) {
+        state[qIdx] = "correct";
+        score += 10;
+        buttons[chosenIdx].classList.add("opt-correct");
+        fb.className = "feedback show ok";
+        fb.innerHTML = `✅ <strong>Chính xác! Mở khóa chữ cái "${item.letter}" (+10 điểm).</strong><br>${item.explain}`;
+      } else {
+        state[qIdx] = "wrong";
+        buttons[chosenIdx].classList.add("opt-wrong");
+        buttons[item.answer].classList.add("opt-correct");
+        fb.className = "feedback show err";
+        fb.innerHTML = `❌ <strong>Chưa đúng!</strong> Đáp án đúng là <strong>${item.options[item.answer]}</strong>.<br>${item.explain}`;
+      }
+
+      renderTiles();
+
+      // Check finish all tiles
+      if (state.every(s => s !== "unanswered")) {
+        clearInterval(timerId);
+        setTimeout(() => {
+          const correctCount = state.filter(s => s === "correct").length;
+          showModal(
+            correctCount === 6 ? "🎉 XUẤT SẮC!" : "🏁 HOÀN THÀNH!",
+            `Từ khóa bí mật là: <strong>MẠ ĐIỆN</strong>.<br>Em trả lời đúng <strong>${correctCount}/6</strong> ô chữ và đạt <strong>${score} điểm</strong>.`
+          );
+        }, 700);
+      }
+    }
+
+    function normalizeText(str) {
+      return str.trim().toUpperCase().replace(/\s+/g, " ");
+    }
+
+    function checkKeywordGuess() {
+      const val = normalizeText(document.getElementById("guessInput").value);
+      if (!val) return;
+      if (val === "MẠ ĐIỆN" || val === "MA DIEN") {
+        const bonus = state.filter(s => s === "unanswered").length * 10;
+        score += bonus;
+        state = state.map(s => (s === "wrong" ? "wrong" : "correct"));
+        clearInterval(timerId);
+        renderTiles();
+        showModal(
+          "🎉 GIẢI MÃ THÀNH CÔNG!",
+          `Chính xác! Từ khóa bí mật là <strong>MẠ ĐIỆN</strong>.<br>Tổng điểm của em: <strong>${score} điểm</strong> (thời gian: ${document.getElementById("timer").textContent}).`
+        );
+      } else {
+        alert("Chưa đúng từ khóa rồi! Hãy mở thêm các ô chữ để gợi ý nhé.");
+      }
+    }
+
+    function showModal(title, body) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = body;
+      document.getElementById("modal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("show");
+    }
+
+    function resetGame() {
+      state = QUESTIONS.map(() => "unanswered");
+      currentIdx = -1;
+      score = 0;
+      document.getElementById("guessInput").value = "";
+      document.getElementById("qTag").textContent = "Chọn 1 ô chữ ở trên để bắt đầu";
+      document.getElementById("qText").textContent = "Nhấp vào một trong 6 ô chữ từ 1 đến 6 để xem câu hỏi tương ứng.";
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("feedback").className = "feedback";
+      renderTiles();
+      startTimer();
+    }
+
+    // Init
+    renderTiles();
+    startTimer();
+  </script>
+</body>
+</html>
